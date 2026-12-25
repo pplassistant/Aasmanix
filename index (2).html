@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101c38">
+<title>Aasmanix - Live Weather Forecast & Real-Time Animations</title>
+<meta name="description" content="Aasmanix provides free live weather updates, accurate forecasts, hourly weather, 7-day forecasts and beautiful real-time weather animations worldwide.">
+<meta name="keywords" content="Aasmanix, live weather, weather forecast, current weather, hourly forecast, 7 day weather, weather app, free weather">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="YOUR_WEBSITE_URL">
+<meta property="og:title" content="Aasmanix - Live Weather Forecast">
+<meta property="og:description" content="Explore live weather, hourly forecasts and beautiful weather animations with Aasmanix.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="YOUR_WEBSITE_URL">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Aasmanix - Live Weather">
+<meta name="twitter:description" content="Your world, your weather. Live forecasts powered by Open-Meteo.">
+<meta name="google-site-verification" content="YOUR_VERIFICATION_CODE">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--glass:rgba(255,255,255,.12);--border:rgba(255,255,255,.2);--text:#fff;--muted:#c3cee2}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--text);min-height:100vh;background:linear-gradient(135deg,#101c38,#203f70,#326d96);transition:background 1.2s ease;overflow-x:hidden}
+body.rain{background:linear-gradient(135deg,#111827,#243b55,#426078)}
+body.snow{background:linear-gradient(135deg,#25364b,#536b83,#849bb0)}
+body.cloudy{background:linear-gradient(135deg,#26364c,#42566f,#647c94)}
+body.clear{background:linear-gradient(135deg,#1763a1,#328dc5,#75c6e8)}
+body.night{background:linear-gradient(135deg,#070b20,#111c43,#26345d)}
+body.storm{background:linear-gradient(135deg,#10101d,#27243e,#343b5d)}
+#weatherCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.container{width:min(1050px,94%);margin:auto;padding:22px 0 35px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+.logo{font-size:27px;font-weight:850;letter-spacing:-1px}
+.logo span{color:#80dcff}
+.header-right{display:flex;gap:9px;align-items:center}
+button,input{font:inherit}
+.glass{background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:22px;box-shadow:0 12px 35px rgba(0,0,0,.12)}
+.btn{border:1px solid var(--border);background:var(--glass);color:white;padding:10px 14px;border-radius:13px;cursor:pointer;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.23)}
+.search{display:flex;gap:9px;margin-bottom:18px}
+.search input{min-width:0;flex:1;padding:15px 17px;border-radius:15px;background:rgba(255,255,255,.13);border:1px solid var(--border);outline:none;color:white}
+.search input::placeholder{color:#d0d9e8}
+.search button{padding:0 19px}
+.suggestions{position:relative;z-index:5}
+#suggestions{position:absolute;top:5px;left:0;right:0;background:#1a2b49;border:1px solid var(--border);border-radius:14px;overflow:hidden;display:none;box-shadow:0 10px 25px #0004}
+.suggestion{padding:13px 17px;cursor:pointer;border-bottom:1px solid #ffffff15}
+.suggestion:hover{background:#ffffff20}
+.status{text-align:center;color:#d6e6f5;font-size:13px;min-height:22px;margin-bottom:12px}
+.hero{padding:27px;text-align:center;margin-bottom:18px}
+.location{font-size:23px;font-weight:750}
+.date{color:var(--muted);margin-top:6px;font-size:14px}
+.weather-icon{font-size:78px;margin:10px 0;filter:drop-shadow(0 5px 12px #0002)}
+.temperature{font-size:76px;font-weight:750;letter-spacing:-5px;line-height:1.1}
+.description{font-size:18px;margin:9px 0 5px}
+.high-low{font-size:14px;color:var(--muted)}
+.section-title{font-size:18px;font-weight:750;margin:23px 3px 13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{padding:17px 13px;min-height:105px}
+.metric-label{font-size:12px;color:var(--muted);margin-bottom:12px}
+.metric-value{font-size:22px;font-weight:750}
+.metric-icon{float:right;font-size:21px}
+.forecast{padding:18px;margin-bottom:13px}
+.hourly{display:flex;gap:17px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:thin}
+.hour{min-width:65px;text-align:center}
+.hour-time{font-size:12px;color:var(--muted)}
+.hour-icon{font-size:25px;margin:12px 0}
+.hour-temp{font-weight:700}
+.sun-card{display:flex;justify-content:space-around;text-align:center;padding:21px}
+.sun-card div{display:grid;gap:8px}
+.sun-card strong{font-size:21px}
+.sun-card span{font-size:13px;color:var(--muted)}
+.daily-row{display:grid;grid-template-columns:1fr 45px 55px 1fr;align-items:center;gap:9px;padding:13px 0;border-bottom:1px solid #ffffff17}
+.daily-row:last-child{border:0}
+.day-name{font-size:14px}
+.day-icon{font-size:22px}
+.day-temp{text-align:right;font-weight:650}
+.bar{height:5px;background:#ffffff30;border-radius:10px;overflow:hidden}
+.bar span{height:100%;display:block;background:linear-gradient(90deg,#73caff,#ffe18a);border-radius:10px}
+footer{text-align:center;color:#c5d5e7;font-size:12px;margin-top:28px;line-height:2}
+.loader{display:inline-block;width:15px;height:15px;border:2px solid #fff5;border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:550px){.container{width:92%;padding-top:17px}.logo{font-size:23px}.hero{padding:22px 12px}.temperature{font-size:68px}.grid{grid-template-columns:repeat(2,1fr);gap:9px}.metric{padding:15px 12px}.daily-row{grid-template-columns:1fr 35px 45px 1fr;gap:7px}.header-right .btn{padding:9px 11px}}
+</style>
+</head>
+<body>
+<canvas id="weatherCanvas"></canvas>
+<div class="container">
+<header>
+ <div class="logo">☁ Aasma<span>nix</span></div>
+ <div class="header-right">
+  <button class="btn" id="unitBtn">°C / °F</button>
+  <button class="btn" id="locationBtn" title="My location">⌖</button>
+ </div>
+</header>
+<main>
+ <section>
+  <div class="search">
+   <input id="cityInput" type="search" placeholder="Search any city worldwide..." autocomplete="off">
+   <button class="btn" id="searchBtn">Search</button>
+  </div>
+  <div class="suggestions"><div id="suggestions"></div></div>
+  <div class="status" id="status">Getting your weather...</div>
+ </section>
+ <section class="hero glass">
+  <div class="location" id="cityName">Loading location...</div>
+  <div class="date" id="dateText">Please wait</div>
+  <div class="weather-icon" id="weatherIcon">🌤️</div>
+  <div class="temperature" id="temperature">--°</div>
+  <div class="description" id="description">Loading weather...</div>
+  <div class="high-low" id="highLow">H: --° &nbsp; L: --°</div>
+ </section>
+ <section>
+  <h2 class="section-title">Today's Highlights</h2>
+  <div class="grid">
+   <div class="metric glass"><span class="metric-icon">🌡️</span><div class="metric-label">Feels Like</div><div class="metric-value" id="feels">--</div></div>
+   <div class="metric glass"><span class="metric-icon">💧</span><div class="metric-label">Humidity</div><div class="metric-value" id="humidity">--</div></div>
+   <div class="metric glass"><span class="metric-icon">💨</span><div class="metric-label">Wind Speed</div><div class="metric-value" id="wind">--</div></div>
+   <div class="metric glass"><span class="metric-icon">☀️</span><div class="metric-label">UV Index</div><div class="metric-value" id="uv">--</div></div>
+  </div>
+ </section>
+ <section>
+  <h2 class="section-title">Sunrise & Sunset</h2>
+  <div class="sun-card glass">
+   <div><span>🌅 Sunrise</span><strong id="sunrise">--:--</strong></div>
+   <div><span>🌇 Sunset</span><strong id="sunset">--:--</strong></div>
+  </div>
+ </section>
+ <section>
+  <h2 class="section-title">Next 24 Hours</h2>
+  <div class="forecast glass"><div class="hourly" id="hourly"></div></div>
+ </section>
+ <section>
+  <h2 class="section-title">7-Day Forecast</h2>
+  <div class="forecast glass" id="daily"></div>
+ </section>
+</main>
+<footer>
+ <div>☁ Aasmanix — Your World, Your Weather</div>
+ <div>Weather data powered by Open-Meteo</div>
+ <div>Free weather forecasts • No API key required</div>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let unit="C",current=null,place=null,searchTimer=null;
+const weatherInfo=code=>{
+ if(code===0)return ["Clear Sky","☀️","clear"];
+ if(code===1)return ["Mainly Clear","🌤️","clear"];
+ if(code===2)return ["Partly Cloudy","⛅","cloudy"];
+ if(code===3)return ["Overcast","☁️","cloudy"];
+ if([45,48].includes(code))return ["Foggy","🌫️","cloudy"];
+ if([51,53,55,56,57].includes(code))return ["Drizzle","🌦️","rain"];
+ if([61,63,65,66,67,80,81,82].includes(code))return ["Rain","🌧️","rain"];
+ if([71,73,75,77,85,86].includes(code))return ["Snow","❄️","snow"];
+ if([95,96,99].includes(code))return ["Thunderstorm","⛈️","storm"];
+ return ["Unknown","🌤️","cloudy"];
+};
+function temp(n){if(n===null||n===undefined)return "--";return Math.round(unit==="C"?n:n*9/5+32)+"°"}
+function speed(n){return Math.round(n*(unit==="C"?1:0.621371))+(unit==="C"?" km/h":" mph")}
+function formatTime(s){if(!s)return "--:--";return new Date(s).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+function showStatus(msg,loading=false){$("status").innerHTML=loading?'<span class="loader"></span> '+msg:msg}
+function weatherURL(lat,lon){return "https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&forecast_days=7&timezone=auto"}
+async function loadWeather(lat,lon,name){
+ showStatus("Updating live weather...",true);
+ try{
+  const res=await fetch(weatherURL(lat,lon));
+  if(!res.ok)throw Error("Weather service unavailable");
+  const data=await res.json();
+  if(!data.current)throw Error("Weather data unavailable");
+  current=data;place={lat,lon,name:name||"Your Location"};render();
+  showStatus("● Live weather updated · "+new Date().toLocaleTimeString());
+ }catch(e){showStatus("Unable to load weather. Check your internet and try again.")}
+}
+function render(){
+ const d=current,c=d.current,day=d.daily,info=weatherInfo(c.weather_code);
+ const index=day.time.indexOf(c.time.slice(0,10)),i=index<0?0:index;
+ $("cityName").textContent=place.name;
+ $("dateText").textContent=new Date(c.time).toLocaleString([],{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+ $("weatherIcon").textContent=info[1];$("temperature").textContent=temp(c.temperature_2m);
+ $("description").textContent=info[0];$("highLow").textContent="H: "+temp(day.temperature_2m_max[i])+"  ·  L: "+temp(day.temperature_2m_min[i]);
+ $("feels").textContent=temp(c.apparent_temperature);$("humidity").textContent=c.relative_humidity_2m+"%";
+ $("wind").textContent=speed(c.wind_speed_10m);$("uv").textContent=day.uv_index_max[i]??"--";
+ $("sunrise").textContent=formatTime(day.sunrise[i]);$("sunset").textContent=formatTime(day.sunset[i]);
+ const isNight=c.is_day===0;document.body.className=isNight?"night":info[2];
+ renderHourly();renderDaily();startAnimation(info[2],isNight);
+}
+function renderHourly(){
+ const h=current.hourly,now=current.current.time;let start=h.time.findIndex(t=>t>=now);if(start<0)start=0;
+ let html="";
+ for(let j=start;j<Math.min(start+24,h.time.length);j++){
+  const info=weatherInfo(h.weather_code[j]);
+  html+=`<div class="hour"><div class="hour-time">${j===start?"Now":new Date(h.time[j]).toLocaleTimeString([],{hour:"2-digit"})}</div><div class="hour-icon">${info[1]}</div><div class="hour-temp">${temp(h.temperature_2m[j])}</div><div class="hour-time" style="margin-top:7px">💧 ${h.precipitation_probability[j]??0}%</div></div>`;
+ }
+ $("hourly").innerHTML=html;
+}
+function renderDaily(){
+ const d=current.daily,range=Math.max(...d.temperature_2m_max)-Math.min(...d.temperature_2m_min)||1,lowest=Math.min(...d.temperature_2m_min);
+ let html="";
+ for(let i=0;i<7;i++){
+  const info=weatherInfo(d.weather_code[i]),left=(d.temperature_2m_min[i]-lowest)/range*100,width=(d.temperature_2m_max[i]-d.temperature_2m_min[i])/range*100;
+  html+=`<div class="daily-row"><div class="day-name">${i===0?"Today":new Date(d.time[i]+"T12:00:00").toLocaleDateString([],{weekday:"long"})}</div><div class="day-icon">${info[1]}</div><div class="day-temp">${temp(d.temperature_2m_max[i])}</div><div class="bar"><span style="margin-left:${left}%;width:${Math.max(width,3)}%"></span></div><div class="day-temp">${temp(d.temperature_2m_min[i])}</div></div>`;
+ }
+ $("daily").innerHTML=html;
+}
+async function searchCity(){
+ const q=$("cityInput").value.trim();if(!q)return;
+ $("suggestions").style.display="none";showStatus("Searching for "+q+"...",true);
+ try{
+  const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=8&language=en&format=json"),data=await r.json();
+  if(!data.results?.length){showStatus("City not found. Try another spelling.");return}
+  if(data.results.length===1){selectCity(data.results[0]);return}
+  showSuggestions(data.results);
+ }catch(e){showStatus("Search failed. Please check your internet.")}
+}
+function showSuggestions(results){
+ const box=$("suggestions");
+ box.innerHTML=results.map((x,i)=>`<div class="suggestion" data-index="${i}">${x.name}, ${x.admin1||x.country||""} ${x.country||""}</div>`).join("");
+ box.querySelectorAll(".suggestion").forEach((el,i)=>{el.onclick=()=>selectCity(results[i])});
+ box.style.display="block";showStatus("Select your city from the results.");
+}
+function selectCity(x){$("cityInput").value="";$("suggestions").style.display="none";loadWeather(x.latitude,x.longitude,[x.name,x.admin1,x.country].filter(Boolean).join(", "))}
+$("searchBtn").onclick=searchCity;
+$("cityInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchCity()});
+$("cityInput").addEventListener("input",()=>{
+ clearTimeout(searchTimer);const q=$("cityInput").value.trim();
+ if(q.length<2){$("suggestions").style.display="none";return}
+ searchTimer=setTimeout(async()=>{
+  try{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=5&language=en&format=json"),d=await r.json();if(d.results)showSuggestions(d.results)}catch(e){}
+ },450);
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".suggestions")&&!e.target.closest("#cityInput"))$("suggestions").style.display="none"});
+function getLocation(){
+ if(!navigator.geolocation){showStatus("Geolocation is not supported. Search for your city instead.");return}
+ showStatus("Detecting your location...",true);
+ navigator.geolocation.getCurrentPosition(
+  p=>loadWeather(p.coords.latitude,p.coords.longitude,"Your Current Location"),
+  e=>showStatus(e.code===1?"Location permission denied. Search for your city.":"Could not detect location. Please search for a city."),
+  {enableHighAccuracy:true,timeout:12000,maximumAge:300000}
+ );
+}
+$("locationBtn").onclick=getLocation;
+$("unitBtn").onclick=()=>{unit=unit==="C"?"F":"C";$("unitBtn").textContent=unit==="C"?"°C / °F":"°F / °C";if(current)render()};
+const canvas=$("weatherCanvas"),ctx=canvas.getContext("2d");
+let particles=[],animationMode="cloudy",night=false,clouds=[];
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener("resize",resize);resize();
+function startAnimation(mode,isNight){
+ animationMode=mode;night=isNight;
+ particles=Array.from({length:mode==="rain"?100:mode==="snow"?65:mode==="storm"?110:50},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,speed:Math.random()*3+1,size:Math.random()*3+1,drift:Math.random()*1.5-.75}));
+ clouds=Array.from({length:5},(_,i)=>({x:i*260,y:40+Math.random()*180,s:Math.random()*35+35}));
+}
+function draw(){
+ const w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);
+ if(animationMode==="rain"||animationMode==="storm"){
+  ctx.strokeStyle="rgba(190,220,255,.48)";ctx.lineWidth=1.2;
+  particles.forEach(p=>{ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-3,p.y+13);ctx.stroke();p.y+=p.speed*5;p.x-=1.1;if(p.y>h){p.y=-20;p.x=Math.random()*w}});
+ }
+ if(animationMode==="snow"){
+  ctx.fillStyle="rgba(255,255,255,.7)";
+  particles.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();p.y+=p.speed;p.x+=p.drift;if(p.y>h){p.y=-10;p.x=Math.random()*w}if(p.x>w)p.x=0;if(p.x<0)p.x=w});
+ }
+ if(animationMode==="cloudy"){
+  ctx.fillStyle="rgba(255,255,255,.09)";
+  clouds.forEach(c=>{for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(c.x+i*c.s*.45,c.y,c.s*.5,0,Math.PI*2);ctx.fill()}c.x+=.18;if(c.x>w+200)c.x=-200});
+ }
+ if(animationMode==="clear"&&!night){
+  const g=ctx.createRadialGradient(w*.82,h*.13,3,w*.82,h*.13,110);g.addColorStop(0,"rgba(255,235,150,.25)");g.addColorStop(1,"rgba(255,235,150,0)");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle="rgba(255,240,180,.12)";
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(w*.82+Math.cos(a)*55,h*.13+Math.sin(a)*55);ctx.lineTo(w*.82+Math.cos(a)*105,h*.13+Math.sin(a)*105);ctx.stroke()}
+ }
+ if(night){ctx.fillStyle="rgba(255,255,255,.7)";particles.forEach(p=>{ctx.globalAlpha=.3+Math.abs(Math.sin(Date.now()/900+p.x))*.7;ctx.fillRect(p.x,p.y,2,2)});ctx.globalAlpha=1}
+ if(animationMode==="storm"&&Math.random()<.003){ctx.fillStyle="rgba(255,255,255,.25)";ctx.fillRect(0,0,w,h)}
+ requestAnimationFrame(draw);
+}
+draw();getLocation();
+setInterval(()=>{if(place)loadWeather(place.lat,place.lon,place.name)},15*60*1000);
+</script>
+</body>
+</html>
